@@ -4,18 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fde5ed">
-<title>Flowers for Alexis</title>
-<meta name="description" content="A little something for you 🌸">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Flowers for Alexis">
-<meta property="og:description" content="A little something for you 🌸">
-<meta property="og:url" content="https://harshithreddy01.github.io/flowers/">
-<meta property="og:image" content="https://harshithreddy01.github.io/flowers/preview.jpg">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Soft pink lilies on a pastel pink background">
-<meta name="twitter:card" content="summary_large_image">
+<title>For Alexis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Quicksand:wght@500;700&display=swap">
@@ -55,9 +44,8 @@
   @keyframes fall{from{transform:translate3d(0,-14vh,0)}to{transform:translate3d(var(--dx),114vh,0)}}
   @keyframes flutter{from{transform:translateX(calc(var(--sw) * -1)) rotate(var(--r)) rotateY(-35deg)}to{transform:translateX(var(--sw)) rotate(calc(var(--r) + 80deg)) rotateY(55deg) rotateX(35deg)}}
   .alt{display:none;position:fixed;inset:0;z-index:2;place-items:center;font-size:34vmin;line-height:1}
-  .alt::after{content:"🌷";animation:rise 1.6s ease both}
-  .nogl .alt{display:grid}
-  .nogl.gift .alt::after{content:"💐"}
+  .alt::after{content:"💐";animation:rise 1.6s ease both}
+  .nogl.gift .alt{display:grid}
   .card{
     position:fixed;inset:0;z-index:4;pointer-events:none;
     display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;
@@ -614,7 +602,7 @@ async function buildScene() {
 const VS = `
 attribute vec3 aPos, aCol, aVec; attribute vec2 aSF;
 uniform mat3 uR; uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uGrow;
-uniform vec3 uC, uAx, uFit; uniform vec4 uK;
+uniform vec3 uC, uAx; uniform vec2 uFit; uniform vec4 uK;
 varying vec4 vC;
 vec3 flow(vec3 p, float t){
   return vec3(
@@ -638,7 +626,7 @@ void main(){
   p += 0.0035 * vec3(sin(uT*2.3 + s*90.0), cos(uT*2.9 + s*70.0), sin(uT*1.7 + s*50.0));
   vec3 q = uR * p;
   float w = 6.0 - q.z;
-  gl_Position = vec4((q.x + uFit.z)*uF/uAsp, (q.y + uFit.x)*uF + uFit.y*w, (-q.z*0.15 - uBias)*w, w);
+  gl_Position = vec4(q.x*uF/uAsp, (q.y + uFit.x)*uF + uFit.y*w, (-q.z*0.15 - uBias)*w, w);
   gl_PointSize = uPs * 6.0 / w;
   vC = vec4(aCol, uAlpha * (1.0 - 0.45*tip));
   if (uK.w > 0.5 && aVec.x > uK.z) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -672,13 +660,13 @@ function shuffleGroups(f) {
 
 let QUALITY = 1, MAX_DPR = 2;
 let W, H, DPR;
-const BOUNDS = { main: [-2.3, 1.98, 1.55, 0.06], gift: [-3.36, 2.08, 1.68, 0] };
-const FIT = { main: [3, 0.16, 0, 0], gift: [3, 0.64, 0, 0] };
+const BOUNDS = [-3.36, 2.08, 1.68];
+let FIT = [3, 0.64, 0];
 function layout() {
   const top = note.offsetTop + note.offsetHeight + 8, bot = foot.offsetTop - 8;
-  const yHi = 1 - 2 * top / H, yLo = 1 - 2 * bot / H, asp = W / H;
-  const fit = ([y0, y1, x, dx]) => { const s = Math.min((yHi - yLo) / (y1 - y0), 1.88 * asp / (2 * x)); return [6 * s, -(y0 + y1) / 2, (yHi + yLo) / 2, dx]; };
-  FIT.main = fit(BOUNDS.main); FIT.gift = fit(BOUNDS.gift);
+  const yHi = 1 - 2 * top / H, yLo = 1 - 2 * bot / H, asp = W / H, [y0, y1, x] = BOUNDS;
+  const s = Math.min((yHi - yLo) / (y1 - y0), 1.88 * asp / (2 * x));
+  FIT = [6 * s, -(y0 + y1) / 2, (yHi + yLo) / 2];
 }
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, MAX_DPR);
@@ -693,7 +681,8 @@ const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 addEventListener('pointermove', e => { mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1; });
 const settle = e => { if (e.pointerType !== 'mouse') mouse.tx = mouse.ty = 0; };
 addEventListener('pointerup', settle); addEventListener('pointercancel', settle);
-let paused = false, t = 0, clock = 0, revealAt = -1, ready = false, last = performance.now(), slowSum = 0, slowN = 0;
+const GIFT_AT = 2.6;
+let paused = false, opened = false, wished = false, t = 0, clock = 0, last = performance.now(), slowSum = 0, slowN = 0;
 addEventListener('keydown', e => { if (e.key === ' ') { paused = !paused; e.preventDefault(); } });
 
 function pose(g, T) {
@@ -704,7 +693,7 @@ function pose(g, T) {
   const b = ease(e);
   return [g.s0 + (1 - g.s0) * b, g.f0 + (1 - g.f0) * b, 2, 0];
 }
-const localTime = g => g.gift ? (revealAt < 0 ? -1 : clock - revealAt) : clock;
+const localTime = g => g.gift ? clock - GIFT_AT : clock;
 function setPose(g, hair) {
   const k = g ? pose(g, localTime(g)) : [1, 1, 2, 0];
   gl.uniform3fv(U.uC, g ? g.c : [0, 0, 0]); gl.uniform3fv(U.uAx, g ? g.a : [0, 1, 0]);
@@ -715,10 +704,10 @@ function setPose(g, hair) {
 function frameLoop(now) {
   const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
   if (lost) { requestAnimationFrame(frameLoop); return; }
-  if (!paused) { t += dt; clock += dt; }
-  if (ready && slowN < 150 && !document.hidden) {
-    if (++slowN > 30) slowSum += raw;
-    if (slowN === 150 && slowSum / 120 > 0.045) {
+  if (!paused) { t += dt; if (opened) clock += dt; }
+  if (clock > 3 && slowN < 120 && !document.hidden) {
+    slowSum += raw;
+    if (++slowN === 120 && slowSum / 120 > 0.045) {
       QUALITY = 0.65; MAX_DPR = 1; shuffleGroups(DATA.pts);
       gl.bindBuffer(gl.ARRAY_BUFFER, B.pts.b); gl.bufferData(gl.ARRAY_BUFFER, DATA.pts, gl.STATIC_DRAW); resize();
     }
@@ -727,16 +716,14 @@ function frameLoop(now) {
   const ay = Math.sin(t * 0.23) * 0.10 + mouse.x * 0.28, ax = Math.sin(t * 0.17 + 1) * 0.04 + mouse.y * 0.16;
   const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
   const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
-  const gv = revealAt < 0 ? 0 : ease(clamp((clock - revealAt) / 2.4));
-  const fit = FIT.main.map((v, i) => v + (FIT.gift[i] - v) * gv);
   const asp = cv.width / cv.height;
   gl.depthMask(true);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   gl.uniformMatrix3fv(U.uR, false, R);
   gl.uniform1f(U.uT, t); gl.uniform1f(U.uAsp, asp);
-  gl.uniform1f(U.uF, fit[0]); gl.uniform3f(U.uFit, fit[1], fit[2], fit[3]);
-  gl.uniform1f(U.uPs, clamp(0.0115 * fit[0] / 6 * cv.height / 2 / Math.pow(DENSITY * QUALITY, 0.25), 1.4, 5));
+  gl.uniform1f(U.uF, FIT[0]); gl.uniform2f(U.uFit, FIT[1], FIT[2]);
+  gl.uniform1f(U.uPs, clamp(0.0115 * FIT[0] / 6 * cv.height / 2 / Math.pow(DENSITY * QUALITY, 0.25), 1.4, 5));
   gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(t * 0.55));
   const live = GROUPS.filter(g => localTime(g) > g.t0);
 
@@ -753,7 +740,7 @@ function frameLoop(now) {
   gl.uniform1f(U.uAlpha, 0.6); gl.uniform1f(U.uBias, 0.004);
   bind(B.hair);
   for (const g of live) if (g.hn) { setPose(g, true); gl.drawArrays(gl.LINES, g.h0, g.hn); }
-  if (!ready && clock > 3.3) { ready = true; document.body.classList.add('ready'); }
+  if (!wished && clock > GIFT_AT + 2.3) { wished = true; wish.classList.add('show'); }
   requestAnimationFrame(frameLoop);
 }
 
@@ -788,13 +775,13 @@ scatter(backLayer, SMALL ? 10 : 16, [10, 16], [13, 20], [0.55, 0.85]);
 scatter(frontLayer, SMALL ? 6 : 9, [16, 25], [9, 14], [0.85, 0.95]);
 
 btn.addEventListener('click', () => {
-  if (revealAt >= 0 || document.body.classList.contains('gift')) return;
+  if (opened) return;
+  opened = true;
   const r = btn.getBoundingClientRect();
   burst(r.left + r.width / 2, r.top + r.height / 2);
   btn.classList.add('gone'); btn.disabled = true;
   document.body.classList.add('gift');
-  revealAt = clock;
-  setTimeout(() => wish.classList.add('show'), gl ? 2300 : 700);
+  if (!gl) setTimeout(() => wish.classList.add('show'), 700);
 });
 
 function fallback() {
@@ -805,6 +792,7 @@ function fallback() {
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
 cv.addEventListener('webglcontextrestored', () => { initGL(); lost = false; });
 
+const greeted = new Promise(r => setTimeout(r, 1600));
 if (gl) {
   requestAnimationFrame(() => setTimeout(() => buildScene().then(() => {
     DATA = {};
@@ -812,6 +800,7 @@ if (gl) {
     initGL(); resize();
     last = performance.now();
     requestAnimationFrame(frameLoop);
+    greeted.then(() => document.body.classList.add('ready'));
   }).catch(fallback), 30));
 } else fallback();
 </script>
