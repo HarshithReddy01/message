@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fde5ed">
 <title>Flowers for Alexis</title>
+<meta name="description" content="A little something for you 🌸">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Flowers for Alexis">
+<meta property="og:description" content="A little something for you 🌸">
+<meta property="og:url" content="https://harshithreddy01.github.io/flowers/">
+<meta property="og:image" content="https://harshithreddy01.github.io/flowers/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Soft pink lilies on a pastel pink background">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Quicksand:wght@500;700&display=swap">
@@ -85,12 +96,15 @@
   @keyframes shine{0%,60%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
   @keyframes spin{to{transform:rotate(1turn)}}
   .wish{
-    margin:0;max-width:30rem;pointer-events:none;
-    font-family:var(--display);font-style:italic;font-weight:600;font-size:clamp(1.8rem,7.8vw,2.6rem);line-height:1.12;color:var(--rose);text-wrap:balance;
+    max-width:30rem;pointer-events:none;display:grid;gap:.45rem;justify-items:center;
     opacity:0;transform:translateY(16px);filter:blur(6px);
     transition:opacity 1.4s ease,transform 1.4s cubic-bezier(.2,.7,.2,1),filter 1.4s ease;
   }
   .wish.show{opacity:1;transform:none;filter:blur(0)}
+  .wish p{margin:0;text-wrap:balance}
+  .wish-main{font-family:var(--display);font-style:italic;font-weight:600;font-size:clamp(1.8rem,7.8vw,2.6rem);line-height:1.12;color:var(--rose)}
+  .wish-sub{font-size:clamp(.98rem,4.2vw,1.15rem);line-height:1.45;font-weight:500;opacity:0;transform:translateY(8px);transition:opacity 1.2s ease 1.3s,transform 1.2s cubic-bezier(.2,.7,.2,1) 1.3s}
+  .wish.show .wish-sub{opacity:1;transform:none}
   .wish .sun{display:inline-block;font-style:normal;font-size:.82em;transform-origin:50% 85%;animation:nod 3.4s ease-in-out infinite}
   @keyframes nod{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
   @media (max-height:560px){
@@ -99,7 +113,8 @@
     .line{font-size:.95rem;margin-top:.3rem}
     .foot{min-height:3.6rem}
     .btn{font-size:1rem}
-    .wish{font-size:1.6rem}
+    .wish-main{font-size:1.6rem}
+    .wish-sub{font-size:.9rem}
   }
   @media (prefers-reduced-motion:reduce){
     .petals{display:none}
@@ -122,7 +137,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff" fill-opacity=".95"><circle cx="12" cy="6.2" r="4.1"/><circle cx="17.5" cy="10.2" r="4.1"/><circle cx="15.4" cy="16.7" r="4.1"/><circle cx="8.6" cy="16.7" r="4.1"/><circle cx="6.5" cy="10.2" r="4.1"/></g><circle cx="12" cy="12" r="3.2" fill="#ffe08a"/></svg>
       <span>Click</span>
     </button>
-    <p class="wish" id="wish" aria-live="polite">Hope you feel better soon! <span class="sun">🌻</span></p>
+    <div class="wish" id="wish" aria-live="polite">
+      <p class="wish-main">Hope you feel better soon! <span class="sun">🌻</span></p>
+      <p class="wish-sub">Good news: these flowers never need watering.</p>
+    </div>
   </footer>
 </main>
 <script>
